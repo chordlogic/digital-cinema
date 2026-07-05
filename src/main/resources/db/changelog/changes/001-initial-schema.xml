@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="1" author="andrey">
+        <createTable tableName="halls">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_seats" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="andrey">
+        <createTable tableName="movies">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="duration" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="age_rating" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="genre" type="varchar(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="3" author="andrey">
+        <createTable tableName="seats">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="hall_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="row_number" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seat_number" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seat_type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="hall_id"
+                                 baseTableName="seats"
+                                 constraintName="fk_seats_hall"
+                                 referencedColumnNames="id"
+                                 referencedTableName="halls"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="4" author="andrey">
+        <createTable tableName="sessions">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="movie_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hall_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="start_time" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price" type="numeric(10,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="movie_id"
+                                 baseTableName="sessions"
+                                 constraintName="fk_sessions_movie"
+                                 referencedColumnNames="id"
+                                 referencedTableName="movies"
+                                 onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseColumnNames="hall_id"
+                                 baseTableName="sessions"
+                                 constraintName="fk_sessions_hall"
+                                 referencedColumnNames="id"
+                                 referencedTableName="halls"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="5" author="andrey">
+        <createTable tableName="bookings">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="session_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_email" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="booking_time" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="session_id"
+                                 baseTableName="bookings"
+                                 constraintName="fk_bookings_session"
+                                 referencedColumnNames="id"
+                                 referencedTableName="sessions"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="6" author="andrey">
+        <createTable tableName="booking_seats">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="booking_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seat_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="booking_id"
+                                 baseTableName="booking_seats"
+                                 constraintName="fk_booking_seats_booking"
+                                 referencedColumnNames="id"
+                                 referencedTableName="bookings"
+                                 onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseColumnNames="seat_id"
+                                 baseTableName="booking_seats"
+                                 constraintName="fk_booking_seats_seat"
+                                 referencedColumnNames="id"
+                                 referencedTableName="seats"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

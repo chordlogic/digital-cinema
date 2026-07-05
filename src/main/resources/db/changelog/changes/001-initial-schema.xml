@@ -6,39 +6,98 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <changeSet id="1" author="andrey">
-        <createTable tableName="halls">
+        <createTable tableName="cinemas">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="varchar(255)">
                 <constraints nullable="false"/>
             </column>
-            <column name="total_seats" type="int">
-                <constraints nullable="false"/>
-            </column>
+            <column name="address" type="varchar(500)"/>
+            <column name="city" type="varchar(255)"/>
         </createTable>
     </changeSet>
 
     <changeSet id="2" author="andrey">
+        <createTable tableName="halls">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="cinema_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseColumnNames="cinema_id"
+                                 baseTableName="halls"
+                                 constraintName="fk_halls_cinema"
+                                 referencedColumnNames="id"
+                                 referencedTableName="cinemas"
+                                 onDelete="CASCADE"/>
+
+        <createIndex tableName="halls" indexName="idx_halls_cinema_id">
+            <column name="cinema_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="3" author="andrey">
         <createTable tableName="movies">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="title" type="varchar(255)">
+            <column name="title" type="varchar(500)">
                 <constraints nullable="false"/>
             </column>
+            <column name="duration" type="int"/>
+            <column name="age_rating" type="varchar(50)"/>
+            <column name="rating" type="float"/>
+            <column name="poster_url" type="varchar(1000)"/>
             <column name="description" type="text"/>
-            <column name="duration" type="int">
-                <constraints nullable="false"/>
-            </column>
-            <column name="age_rating" type="varchar(50)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="genre" type="varchar(255)"/>
+            <column name="release_year" type="int"/>
         </createTable>
     </changeSet>
 
-    <changeSet id="3" author="andrey">
+    <changeSet id="4" author="andrey">
+        <createTable tableName="movie_genres">
+            <column name="movie_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="genre" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="movie_id, genre" tableName="movie_genres" constraintName="pk_movie_genres"/>
+
+        <addForeignKeyConstraint baseColumnNames="movie_id"
+                                 baseTableName="movie_genres"
+                                 constraintName="fk_movie_genres_movie"
+                                 referencedColumnNames="id"
+                                 referencedTableName="movies"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="5" author="andrey">
+        <createTable tableName="price_categories">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="type" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price" type="numeric(10,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="6" author="andrey">
         <createTable tableName="seats">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
@@ -46,15 +105,17 @@
             <column name="hall_id" type="bigint">
                 <constraints nullable="false"/>
             </column>
+            <column name="price_category_id" type="bigint"/>
             <column name="row_number" type="int">
                 <constraints nullable="false"/>
             </column>
             <column name="seat_number" type="int">
                 <constraints nullable="false"/>
             </column>
-            <column name="seat_type" type="varchar(50)">
+            <column name="status" type="varchar(50)">
                 <constraints nullable="false"/>
             </column>
+            <column name="comment" type="varchar(255)"/>
         </createTable>
 
         <addForeignKeyConstraint baseColumnNames="hall_id"
@@ -63,9 +124,24 @@
                                  referencedColumnNames="id"
                                  referencedTableName="halls"
                                  onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseColumnNames="price_category_id"
+                                 baseTableName="seats"
+                                 constraintName="fk_seats_price_category"
+                                 referencedColumnNames="id"
+                                 referencedTableName="price_categories"
+                                 onDelete="SET NULL"/>
+
+        <createIndex tableName="seats" indexName="idx_seats_hall_id">
+            <column name="hall_id"/>
+        </createIndex>
+
+        <createIndex tableName="seats" indexName="idx_seats_price_cat_id">
+            <column name="price_category_id"/>
+        </createIndex>
     </changeSet>
 
-    <changeSet id="4" author="andrey">
+    <changeSet id="7" author="andrey">
         <createTable tableName="sessions">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
@@ -76,10 +152,17 @@
             <column name="hall_id" type="bigint">
                 <constraints nullable="false"/>
             </column>
-            <column name="start_time" type="timestamp">
+            <column name="title" type="varchar(255)"/>
+            <column name="session_date" type="date">
                 <constraints nullable="false"/>
             </column>
-            <column name="price" type="numeric(10,2)">
+            <column name="session_time" type="time">
+                <constraints nullable="false"/>
+            </column>
+            <column name="language" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="format" type="varchar(50)">
                 <constraints nullable="false"/>
             </column>
         </createTable>
@@ -97,64 +180,55 @@
                                  referencedColumnNames="id"
                                  referencedTableName="halls"
                                  onDelete="CASCADE"/>
+
+        <createIndex tableName="sessions" indexName="idx_sessions_movie_id">
+            <column name="movie_id"/>
+        </createIndex>
+
+        <createIndex tableName="sessions" indexName="idx_sessions_hall_id">
+            <column name="hall_id"/>
+        </createIndex>
     </changeSet>
 
-    <changeSet id="5" author="andrey">
-        <createTable tableName="bookings">
+    <changeSet id="8" author="andrey">
+        <createTable tableName="session_seats">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="session_id" type="bigint">
                 <constraints nullable="false"/>
             </column>
-            <column name="customer_name" type="varchar(255)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="customer_email" type="varchar(255)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="booking_time" type="timestamp">
+            <column name="seat_id" type="bigint">
                 <constraints nullable="false"/>
             </column>
             <column name="status" type="varchar(50)">
                 <constraints nullable="false"/>
             </column>
+            <column name="customer_name" type="varchar(255)"/>
+            <column name="customer_contact" type="varchar(255)"/>
         </createTable>
 
         <addForeignKeyConstraint baseColumnNames="session_id"
-                                 baseTableName="bookings"
-                                 constraintName="fk_bookings_session"
+                                 baseTableName="session_seats"
+                                 constraintName="fk_session_seats_session"
                                  referencedColumnNames="id"
                                  referencedTableName="sessions"
                                  onDelete="CASCADE"/>
-    </changeSet>
-
-    <changeSet id="6" author="andrey">
-        <createTable tableName="booking_seats">
-            <column name="id" type="bigint" autoIncrement="true">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
-            <column name="booking_id" type="bigint">
-                <constraints nullable="false"/>
-            </column>
-            <column name="seat_id" type="bigint">
-                <constraints nullable="false"/>
-            </column>
-        </createTable>
-
-        <addForeignKeyConstraint baseColumnNames="booking_id"
-                                 baseTableName="booking_seats"
-                                 constraintName="fk_booking_seats_booking"
-                                 referencedColumnNames="id"
-                                 referencedTableName="bookings"
-                                 onDelete="CASCADE"/>
 
         <addForeignKeyConstraint baseColumnNames="seat_id"
-                                 baseTableName="booking_seats"
-                                 constraintName="fk_booking_seats_seat"
+                                 baseTableName="session_seats"
+                                 constraintName="fk_session_seats_seat"
                                  referencedColumnNames="id"
                                  referencedTableName="seats"
                                  onDelete="CASCADE"/>
+
+        <createIndex tableName="session_seats" indexName="idx_session_seats_session_id">
+            <column name="session_id"/>
+        </createIndex>
+
+        <createIndex tableName="session_seats" indexName="idx_session_seats_seat_id">
+            <column name="seat_id"/>
+        </createIndex>
     </changeSet>
 
 </databaseChangeLog>

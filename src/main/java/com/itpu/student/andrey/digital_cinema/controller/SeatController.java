@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/places")
@@ -31,6 +32,12 @@ public class SeatController {
             @RequestParam(defaultValue = "20") int size) {
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by("rowNumber").ascending().and(Sort.by("seatNumber").ascending()));
         Page<GetSeatDto> result = seatService.getAllPlaces(pageRequest);
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/hall/{hallId}")
+    public ResponseEntity<List<GetSeatDto>> getPlacesByHallId(@PathVariable Long hallId) {
+        List<GetSeatDto> result = seatService.getPlacesByHallId(hallId);
         return ResponseEntity.ok(result);
     }
 

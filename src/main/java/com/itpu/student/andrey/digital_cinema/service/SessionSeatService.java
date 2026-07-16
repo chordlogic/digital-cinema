@@ -12,6 +12,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -58,5 +62,42 @@ public class SessionSeatService {
             return sessionSeatRepository.findAllBySessionId(sessionId, pageable).map(sessionSeatMapper::toGetDto);
         }
         return sessionSeatRepository.findAll(pageable).map(sessionSeatMapper::toGetDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<GetSessionSeatDto> getSessionSeatsBySessionId(Long sessionId) {
+        log.info("Fetching all session seats for session ID {} with layout gaps", sessionId);
+        List<SessionSeat> sessionSeats = sessionSeatRepository.findAllBySessionIdOrderBySeatRowNumberAscSeatSeatNumberAsc(sessionId);
+        if (sessionSeats.isEmpty()) {
+            return List.of();
+        }
+
+        int maxRow = sessionSeats.stream()
+                .mapToInt(ss -> ss.getSeat().getRowNumber())
+                .max().orElse(1);
+
+        Map<Integer, Map<Integer, SessionSeat>> seatMap = new HashMap<>();
+        for (SessionSeat ss : sessionSeats) {
+            seatMap.computeIfAbsent(ss.getSeat().getRowNumber(), k -> new HashMap<>())
+                   .put(ss.getSeat().getSeatNumber(), ss);
+        }
+
+        List<GetSessionSeatDto> result = new ArrayList<>();
+        for (int r = 1; r <= maxRow; r++) {
+            Map<Integer, SessionSeat> rowSeats = seatMap.getOrDefault(r, Map.of());
+            if (rowSeats.isEmpty()) {
+                continue;
+            }
+            int maxSeatInRow = rowSeats.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
+            for (int s = 1; s <= maxSeatInRow; s++) {
+                SessionSeat ss = rowSeats.get(s);
+                if (ss != null) {
+                    result.add(sessionSeatMapper.toGetDto(ss));
+                } else {
+                    result.add(null);
+                }
+            }
+        }
+        return result;
     }
 }

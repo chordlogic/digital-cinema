@@ -19,6 +19,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -109,5 +113,44 @@ public class SeatService {
         }
         seatRepository.deleteById(id);
         log.info("Seat with ID {} deleted successfully", id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<GetSeatDto> getPlacesByHallId(Long hallId) {
+        log.info("Fetching all places for hall ID {} with layout gaps", hallId);
+        if (!hallRepository.existsById(hallId)) {
+            throw new HallNotFoundException("Hall not found with ID: " + hallId);
+        }
+
+        List<Seat> seats = seatRepository.findAllByHallId(hallId);
+        if (seats.isEmpty()) {
+            return List.of();
+        }
+
+        int maxRow = seats.stream().mapToInt(Seat::getRowNumber).max().orElse(1);
+
+        Map<Integer, Map<Integer, Seat>> seatMap = new HashMap<>();
+        for (Seat seat : seats) {
+            seatMap.computeIfAbsent(seat.getRowNumber(), k -> new HashMap<>())
+                   .put(seat.getSeatNumber(), seat);
+        }
+
+        List<GetSeatDto> result = new ArrayList<>();
+        for (int r = 1; r <= maxRow; r++) {
+            Map<Integer, Seat> rowSeats = seatMap.getOrDefault(r, Map.of());
+            if (rowSeats.isEmpty()) {
+                continue;
+            }
+            int maxSeatInRow = rowSeats.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
+            for (int s = 1; s <= maxSeatInRow; s++) {
+                Seat seat = rowSeats.get(s);
+                if (seat != null) {
+                    result.add(seatMapper.toGetDto(seat));
+                } else {
+                    result.add(null);
+                }
+            }
+        }
+        return result;
     }
 }

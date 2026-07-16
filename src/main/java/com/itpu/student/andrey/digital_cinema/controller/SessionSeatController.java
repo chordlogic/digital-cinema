@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/session-seats")
@@ -20,6 +21,12 @@ public class SessionSeatController {
     @PutMapping("/{id}")
     public ResponseEntity<GetSessionSeatDto> updateSessionSeat(@PathVariable Long id, @Valid @RequestBody SaveSessionSeatDto updateDto) {
         GetSessionSeatDto result = sessionSeatService.updateSessionSeat(id, updateDto);
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/session/{sessionId}")
+    public ResponseEntity<List<GetSessionSeatDto>> getSessionSeatsBySessionId(@PathVariable Long sessionId) {
+        List<GetSessionSeatDto> result = sessionSeatService.getSessionSeatsBySessionId(sessionId);
         return ResponseEntity.ok(result);
     }
 
